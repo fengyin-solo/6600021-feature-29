@@ -78,13 +78,44 @@
     </div>
 
     <!-- Reference -->
-    <div v-if="activeTab === 'ref'" class="bg-gray-900 rounded-xl p-4">
-      <h3 class="text-purple-300 font-bold mb-3">盲文速查表</h3>
-      <div class="grid grid-cols-6 md:grid-cols-9 gap-3">
-        <div v-for="(dots, char) in brailleMap" :key="char" class="flex flex-col items-center">
-          <div class="text-xl font-bold text-purple-400">{{ char }}</div>
-          <BrailleCell :dots="dots" :size="30" />
-          <div class="text-xs text-gray-500">{{ dots.join(',') }}</div>
+    <div v-if="activeTab === 'ref'" class="space-y-4">
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h3 class="text-purple-300 font-bold mb-3">字母</h3>
+        <div class="grid grid-cols-6 md:grid-cols-9 gap-3">
+          <div v-for="char in BRAILLE_LETTERS" :key="char" class="flex flex-col items-center">
+            <div class="text-xl font-bold text-purple-400">{{ char }}</div>
+            <BrailleCell :dots="BRAILLE_MAP[char]" :size="30" />
+            <div class="text-xs text-gray-500">{{ BRAILLE_MAP[char].join(',') }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h3 class="text-purple-300 font-bold mb-3">数字</h3>
+        <div class="text-xs text-gray-400 mb-3">数字前需加数字符号 ⠼</div>
+        <div class="grid grid-cols-5 md:grid-cols-10 gap-3">
+          <div v-for="digit in BRAILLE_DIGITS" :key="digit" class="flex flex-col items-center">
+            <div class="text-xl font-bold text-purple-400">{{ digit }}</div>
+            <BrailleCell :dots="BRAILLE_MAP[digit]" :size="30" />
+            <div class="text-xs text-gray-500">{{ BRAILLE_MAP[digit].join(',') }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-900 rounded-xl p-4">
+        <h3 class="text-purple-300 font-bold mb-3">常用符号与空格规则</h3>
+        <div class="grid grid-cols-3 md:grid-cols-6 gap-3">
+          <div v-for="item in BRAILLE_SPECIAL" :key="item.label" class="flex flex-col items-center">
+            <div class="text-xl font-bold text-purple-400">{{ item.label }}</div>
+            <BrailleCell :dots="item.dots" :size="30" />
+            <div class="text-xs text-gray-400">{{ item.description }}</div>
+            <div class="text-xs text-gray-500">{{ item.dots.join(',') || '空' }}</div>
+          </div>
+        </div>
+        <div class="mt-4 text-xs text-gray-400 space-y-1">
+          <p>• 空格：单词之间用空盲方分隔</p>
+          <p>• 大写：大写字母前加大写符号 ⠠</p>
+          <p>• 数字：数字前加数字符号 ⠼，数字 1-9, 0 对应字母 a-j</p>
         </div>
       </div>
     </div>
@@ -98,11 +129,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
 import { useBrailleStore } from './store/braille'
-import { BRAILLE_MAP } from './utils/braille'
+import { BRAILLE_MAP, BRAILLE_LETTERS, BRAILLE_DIGITS, BRAILLE_SPECIAL } from './utils/braille'
 import BrailleCell from './components/BrailleCell.vue'
 
 const store = useBrailleStore()
-const brailleMap = BRAILLE_MAP
 const tabs = [
   { id: 'translate', label: '翻译模式' },
   { id: 'learn', label: '训练模式' },
